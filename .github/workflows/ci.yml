@@ -123,7 +123,9 @@ jobs:
       - name: Audit runtime dependencies for known vulnerabilities
         run: |
           uv export --locked --no-dev --all-extras --no-emit-project --no-header --quiet -o /tmp/requirements.txt
-          uv run --locked pip-audit --disable-pip --strict -r /tmp/requirements.txt
+          # CVE-2026-137940 (pillow): no fixed release yet. Only ImageMath is affected, and it is
+          # not used here (pillow comes in through matplotlib). Remove once a fix is released.
+          uv run --locked pip-audit --disable-pip --strict --ignore-vuln CVE-2026-137940 -r /tmp/requirements.txt
 
   dockerfile:
     name: Dockerfile scan (Hadolint, Checkov)
